@@ -1,7 +1,7 @@
 /* Kartvizit Sepeti Referans Haritası — MIT */
 (function(){
 "use strict";
-var AYAR=window.KHR_AYAR||{},API=(AYAR.api||"https://www.reklampro.com.tr/kspanel/api/public/referanslar").replace(/\/$/,""),WA=AYAR.whatsapp||"905510208951";
+var BETIK=(document.currentScript&&document.currentScript.src)||"",AYAR=window.KHR_AYAR||{},ARSIV=AYAR.arsiv!=null?AYAR.arsiv:(BETIK?BETIK.replace(/[^\/]+$/,"arsiv.json"):""),API=(AYAR.api||"https://www.reklampro.com.tr/kspanel/api/public/referanslar").replace(/\/$/,""),WA=AYAR.whatsapp||"905510208951";
 var RENK=["#d6336c","#34495e","#0b7285","#2b8a3e","#e8590c","#8d6e3f","#5f3dc4","#1971c2","#087f5b","#c2255c","#868e96","#b08900","#6741d9"];
 var AY=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],NS="http://www.w3.org/2000/svg",H=KHR_HARITA,W=H.w,HH=H.h;
 H.iller.forEach(function(il){if(il.ad==="Afyon")il.ad="Afyonkarahisar";if(il.ad==="K. Maraş"||il.ad==="K.Maraş")il.ad="Kahramanmaraş"});
@@ -18,24 +18,39 @@ function kur(root){
   var m=/stil-ks-hs-([a-z0-9-]+)/.exec(root.className),gomSek=root.getAttribute("data-sektor")||(m&&m[1])||"";
   root.classList.add("khr");if(gomSek)root.classList.add("khr-gomulu");
   root.innerHTML='<div class="khr-durum">Referans haritası yükleniyor…</div>';
-  fetch(API+(gomSek?"?sektor="+encodeURIComponent(gomSek):""),{credentials:"omit"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
-    if(!j||!j.kayitlar||!j.kayitlar.length)throw 0;baslat(root,j,gomSek)
+  function al(u){return u?fetch(u,{credentials:"omit"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).catch(function(){return null}):Promise.resolve(null)}
+  Promise.all([al(API),al(ARSIV)]).then(function(a){
+    var j=a[0]&&a[0].kayitlar?a[0]:{kayitlar:[]},ars=Array.isArray(a[1])?a[1]:[];
+    if(!j.kayitlar.length&&!ars.length)throw 0;baslat(root,j,gomSek,ars)
   }).catch(function(){root.innerHTML='<div class="khr-durum">Referans haritamız şu an güncelleniyor. Lütfen daha sonra tekrar deneyiniz.</div>'});
 }
 
-function baslat(root,J,gomSek){
-  var SEK=J.sektorler||[],URN=J.urunler||[],sekI={},urnAd={};
+var VSEK=["Kuaför & Güzellik","Otomotiv","Emlak & İnşaat","Sağlık","Yeme & İçme","Mobilya & Yapı Malzemeleri","Hukuk & Finans","Teknik & Elektrik","Nakliyat & Turizm","Mağaza & Hizmet","Diğer"];
+function baslat(root,J,gomSek,ARS){
+  var SEK=(J.sektorler&&J.sektorler.length)?J.sektorler:VSEK.map(function(a,i){return{id:"v"+i,ad:a,slug:slug(a)}}),URN=J.urunler||[],sekI={},urnAd={};
   SEK.forEach(function(s,i){sekI[s.id]=i});URN.forEach(function(u){urnAd[u.id]=u.ad});
   var ilP={},ilN={};H.iller.forEach(function(il,i){ilP[il.p]=i;ilN[norm(il.ad)]=i});
   /* kayıtlar → konum */
-  var V=[],grup={};
+  var V=[],grup={},gomI=-1,varmi={};
+  if(gomSek)SEK.forEach(function(s,i){if(s.slug===gomSek)gomI=i});
+  var arsS=VSEK.map(function(a){var n=norm(a).slice(0,5),b=-1;SEK.forEach(function(s,i){if(norm(s.ad).slice(0,5)===n)b=i});return b});
   J.kayitlar.forEach(function(k){
+    if(gomSek&&gomI>=0&&sekI[k.sektor]!==gomI)return;
     var i=ilP[k.il];if(i==null)i=ilN[norm(k.il_adi||"")];if(i==null)return;
     var il=H.iller[i],ic=k.ilce?il.i[norm(k.ilce)]:null,a=i+"|"+(ic?norm(k.ilce):"");
     var r={id:k.id,ad:k.ad||"",il:i,ilce:k.ilce||"",s:sekI[k.sektor]!=null?sekI[k.sektor]:-1,u:k.urunler||[],ay:k.ay,son:k.son||"",n:k.is_sayisi||1,g:k.gorseller||[],cx:(ic||il.c)[0],cy:(ic||il.c)[1],dar:!!ic};
+    (grup[a]=grup[a]||[]).push(r);V.push(r);varmi[norm(r.ad)+"|"+i]=1;
+  });
+  (ARS||[]).forEach(function(k,j){
+    var i=ilP[k[1]];if(i==null)return;var s=arsS[k[2]];if(s==null)s=-1;
+    if(gomSek&&(gomI<0||s!==gomI))return;
+    var key=norm(k[0])+"|"+i;if(varmi[key])return;varmi[key]=1;
+    var il=H.iller[i],ic=k[3]?il.i[norm(k[3])]:null,a=i+"|"+(ic?norm(k[3]):"");
+    var r={id:"a"+("0000"+j).slice(-5),ad:k[0],il:i,ilce:ic?k[3]:"",s:s,u:[],ay:k[4]||"",son:"",n:1,g:[],cx:(ic||il.c)[0],cy:(ic||il.c)[1],dar:!!ic};
+    if(!ic&&k[5]!=null){r.x=k[5];r.y=k[6];V.push(r);return}
     (grup[a]=grup[a]||[]).push(r);V.push(r);
   });
-  Object.keys(grup).forEach(function(a){grup[a].sort(function(x,y){return x.id<y.id?-1:1}).forEach(function(r,j){var ad=(r.dar?.75:1.1)*Math.sqrt(j),ac=j*2.39996;r.x=+(r.cx+ad*Math.cos(ac)).toFixed(2);r.y=+(r.cy+ad*Math.sin(ac)).toFixed(2)})});
+  Object.keys(grup).forEach(function(a){var G=grup[a],bb=H.iller[G[0].il].bb,R=Math.min(bb[2]-bb[0],bb[3]-bb[1])*(G[0].dar?.12:.26),st=Math.min(G[0].dar?.75:1.1,R/Math.sqrt(G.length));G.sort(function(x,y){return(y.g.length>0)-(x.g.length>0)||(x.id<y.id?-1:1)}).forEach(function(r,j){var ad=st*Math.sqrt(j),ac=j*2.39996;r.x=+(r.cx+ad*Math.cos(ac)).toFixed(2);r.y=+(r.cy+ad*Math.sin(ac)).toFixed(2)})});
   if(!V.length){root.innerHTML='<div class="khr-durum">Referans haritamız şu an güncelleniyor. Lütfen daha sonra tekrar deneyiniz.</div>';return}
   function sekAd(r){return r.s>=0?SEK[r.s].ad:""}
   function renk(r){return r.s>=0?RENK[r.s%RENK.length]:"#868e96"}
@@ -80,7 +95,7 @@ function baslat(root,J,gomSek){
     gIl.style.strokeWidth=.8*s;
     for(i=0;i<gBal.children.length;i++){var g=gBal.children[i],n=+g.getAttribute("data-n");g.firstChild.setAttribute("r",(9+Math.sqrt(n)*1.15)*s);g.lastChild.style.fontSize=(n>99?9.5:10.5)*s+"px"}
     for(i=0;i<pinler.length;i++){p=pinler[i];p.el.setAttribute("r",(p.i===d.sel?8:5.5)*s);p.el.style.strokeWidth=1.5*s}
-    var kon=[],html="",sira=pinler.slice().sort(function(a,b){return(b.i===d.sel)-(a.i===d.sel)||(b.i===vur)-(a.i===vur)||V[b.i].n-V[a.i].n}),fs=11.5*s;
+    var kon=[],html="",sira=pinler.slice().sort(function(a,b){return(b.i===d.sel)-(a.i===d.sel)||(b.i===vur)-(a.i===vur)||(V[b.i].g.length>0)-(V[a.i].g.length>0)||V[b.i].n-V[a.i].n}),fs=11.5*s;
     for(i=0;i<sira.length&&kon.length<140;i++){p=sira[i];var r=V[p.i],x=r.x,y=r.y;if(x<view.x||x>view.x+view.w||y<view.y||y>view.y+h)continue;
       var b=[x+8*s,y-7*s,x+(8+r.ad.length*6.6)*s,y+7*s],cak=false;
       if(p.i!==d.sel&&p.i!==vur)for(var j=0;j<kon.length;j++){var c=kon[j];if(b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]){cak=true;break}}
@@ -105,7 +120,7 @@ function baslat(root,J,gomSek){
       q("pbas").textContent="İllere göre referanslar";q("palt").textContent="Bir ile dokununuz, işletmeleri görünüz";
       say.map(function(n,i){return[n,i]}).filter(function(a){return a[0]}).sort(function(a,b){return b[0]-a[0]}).forEach(function(a){h+='<button class="khr-sat" data-il="'+a[1]+'"><b>'+kac(H.iller[a[1]].ad)+'</b><span class="khr-cub"><u style="width:'+Math.max(4,a[0]/mx*100)+'%"></u></span><span class="khr-say">'+sayi(a[0])+'</span></button>'});
     }else{
-      var ls=gos||gor;
+      var ls=(gos||gor).slice().sort(function(x,y){return(V[y].g.length>0)-(V[x].g.length>0)});
       q("pbas").textContent=d.il!=null?H.iller[d.il].ad:(d.q.trim()?"“"+d.q.trim()+"” sonuçları":d.sek>=0?SEK[d.sek].ad:d.urn?urnAd[d.urn]:"Tüm referanslar");
       q("palt").textContent=sayi(ls.length)+" işletme"+(d.il!=null&&suzgu?" · süzülmüş":"");
       ls.slice(0,400).forEach(function(x){r=V[x];h+='<button class="khr-sat" data-i="'+x+'"><i style="background:'+renk(r)+'"></i><span><b>'+kac(r.ad)+'</b><small>'+kac([d.il==null?H.iller[r.il].ad:r.ilce,sekAd(r)].filter(Boolean).join(" · "))+'</small></span></button>'});
@@ -118,12 +133,12 @@ function baslat(root,J,gomSek){
   function detay(){
     var D=q("dk");if(d.sel==null){D.hidden=true;D.innerHTML="";return}
     var r=V[d.sel],il=H.iller[r.il].ad,ur=r.u.map(function(u){return urnAd[u]}).filter(Boolean).join(", ");
-    var msg="Merhaba, referans haritanızda "+r.ad+" ("+il+") için yaptığınız tasarımı gördüm. Benzerini istiyorum.";
+    var msg=r.g.length?"Merhaba, referans haritanızda "+r.ad+" ("+il+") için yaptığınız tasarımı gördüm. Benzerini istiyorum.":"Merhaba, referans haritanızı inceledim. "+il+" için sipariş vermek istiyorum.";
     D.hidden=false;dg=0;
     D.innerHTML='<button class="khr-kapat" aria-label="Kapat">×</button>'+(r.g.length?'<div class="khr-dg"><img alt="'+kac(r.ad)+' için basılan iş" src="'+gorsel(r.g[0],"b")+'">'+(r.g.length>1?'<button class="on" aria-label="Önceki görsel">‹</button><button class="ar" aria-label="Sonraki görsel">›</button>':'')+'</div>':'')+
       '<h4>'+kac(r.ad)+'</h4>'+(r.s>=0?'<span class="khr-et2"><i style="background:'+renk(r)+'"></i>'+kac(sekAd(r))+'</span>':'')+
       '<p>'+kac([il,r.ilce].filter(Boolean).join(" · "))+(ur?'<br>'+kac(ur):'')+(r.ay?'<br>İlk iş: '+ayYaz(r.ay)+(r.n>1?' · '+r.n+' iş':''):'')+'</p>'+
-      '<a class="khr-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">Bu tasarımın benzerini isteyin</a>'+
+      '<a class="khr-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">'+(r.g.length?"Bu tasarımın benzerini isteyin":"Siz de sipariş verin")+'</a>'+
       (d.il!==r.il?'<button class="khr-git" data-il="'+r.il+'">'+kac(il)+' referanslarını görün</button>':'');
   }
   function sec(i,kaydir){d.sel=i;pinler.forEach(function(p){p.el.setAttribute("class","khr-pin"+(p.i===i?" sec":""))});detay();olcek();

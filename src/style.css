@@ -7,7 +7,7 @@
 .khr-ozet b{color:var(--kor)}
 .khr-durum{padding:40px 16px;text-align:center;color:var(--s);background:var(--z);border:1px solid var(--c);border-radius:16px}
 .khr-yeni{margin:0 0 14px}
-.khr-yeni h3{font-size:14px;font-weight:800;margin:0 0 8px;padding:0}
+.khr .khr-yeni h3{font-size:14px!important;font-weight:800;margin:0 0 8px;padding:0}
 .khr-serit{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
 .khr-yk{flex:none;width:148px;scroll-snap-align:start;border:1px solid var(--c);background:var(--k);border-radius:12px;padding:6px;cursor:pointer;text-align:left}
 .khr-yk:hover{border-color:var(--t)}
@@ -50,7 +50,7 @@
 .khr-ipucu span{font-size:12.5px;color:var(--s)}
 .khr-panel{background:var(--k);border:1px solid var(--c);border-radius:16px;display:flex;flex-direction:column;max-height:620px;min-height:380px;overflow:hidden}
 .khr-pb{padding:14px 16px 10px;border-bottom:1px solid var(--c);display:flex;align-items:center;gap:8px;justify-content:space-between}
-.khr-pb h3{font-size:16px;font-weight:800;line-height:1.2;margin:0;padding:0}
+.khr .khr-pb h3{font-size:16px!important;font-weight:800;line-height:1.2;margin:0;padding:0}
 .khr-pb small{display:block;color:var(--s);font-size:12.5px;margin-top:2px}
 .khr-kopya{flex:none;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--c);background:var(--z);cursor:pointer;font-size:12.5px;font-weight:700}
 .khr-liste{overflow-y:auto;flex:1;padding:6px}
@@ -70,7 +70,7 @@
 .khr-dg img{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:8px;background:#ece7e0}
 .khr-dg button{position:absolute;top:50%;margin-top:-16px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(30,32,35,.7);color:#fff;cursor:pointer;font-size:16px;padding:0}
 .khr-dg .on{left:6px}.khr-dg .ar{right:6px}
-.khr-dk h4{font-size:17px;font-weight:800;line-height:1.2;margin:10px 0 4px;padding:0}
+.khr .khr-dk h4{font-size:17px!important;font-weight:800;line-height:1.2;margin:10px 0 4px;padding:0}
 .khr-dk p{margin:0 0 10px;color:var(--s);font-size:13.5px}
 .khr-et2{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px}
 .khr-et2 i{width:9px;height:9px;border-radius:50%}
