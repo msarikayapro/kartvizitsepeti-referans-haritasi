@@ -12,7 +12,7 @@
 ```html
 <p class="stil-ks-harita-yer"></p>
 <script>window.KHR_AYAR={api:'https://ornek.com/api/public/referanslar',whatsapp:'905XXXXXXXXX'}</script>
-<script src="https://cdn.jsdelivr.net/gh/msarikayapro/kartvizitsepeti-referans-haritasi@1.2.0/dist/khr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/msarikayapro/kartvizitsepeti-referans-haritasi@1.3.0/dist/khr.min.js"></script>
 ```
 
 Veri ucu şu biçimde JSON döndürmelidir:
