@@ -6,6 +6,7 @@
 - Pine gelince / dokununca yapılan işin görseli açılır
 - Arama, il, ürün ve sektör süzgeci; ile özel bağlantı (`#izmir`)
 - İli bilinmeyen kayıtlar (arsiv.json içinde plaka `0`) pinsiz olarak "Diğer" grubunda listelenir
+- Plaka yerine ülke adı yazılan kayıtlar "Yurt dışı" altında ülke ülke listelenir
 - Sektör sayfalarına gömülebilir: `<p class="stil-ks-hs-SEKTORSLUG">`
 
 ## Kullanım
@@ -13,7 +14,7 @@
 ```html
 <p class="stil-ks-harita-yer"></p>
 <script>window.KHR_AYAR={api:'https://ornek.com/api/public/referanslar',whatsapp:'905XXXXXXXXX'}</script>
-<script src="https://cdn.jsdelivr.net/gh/msarikayapro/kartvizitsepeti-referans-haritasi@1.6.0/dist/khr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/msarikayapro/kartvizitsepeti-referans-haritasi@1.7.0/dist/khr.min.js"></script>
 ```
 
 Veri ucu şu biçimde JSON döndürmelidir:
